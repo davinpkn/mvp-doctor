@@ -1,4 +1,5 @@
 import { checks } from "./checks/index";
+import type { SkippedFact } from "./config";
 import { readEnvTracking } from "./git";
 import type {
   EnvTracking,
@@ -23,6 +24,14 @@ const MAX_FILE_BYTES = 1024 * 1024;
 const SNIFF_BYTES = 8 * 1024;
 const ROOT_ENV = ".env";
 const SOURCE_EXTENSIONS: readonly string[] = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".mts", ".cts"];
+
+export interface ScanOptions {
+  exclude?: string[];
+}
+
+export interface ScanRunResult extends ScanResult {
+  skippedFacts: SkippedFact[];
+}
 
 interface Walked {
   files: ScannedFile[];
@@ -73,6 +82,22 @@ function isUnderAny(relPath: string, roots: Set<string>): boolean {
   return false;
 }
 
+function matchesAny(relPath: string, globs: readonly Bun.Glob[]): boolean {
+  for (const glob of globs) {
+    if (glob.match(relPath)) return true;
+  }
+  return false;
+}
+
+function pruneNestedRoots(roots: Set<string>): string[] {
+  const kept: string[] = [];
+  for (const root of [...roots].sort(compareStrings)) {
+    if (kept.some((parent) => root.startsWith(`${parent}/`))) continue;
+    kept.push(root);
+  }
+  return kept;
+}
+
 function normalizeRelPath(input: string): string | undefined {
   if (input.startsWith("/")) return undefined;
   const segments: string[] = [];
@@ -88,7 +113,7 @@ function normalizeRelPath(input: string): string | undefined {
   return segments.join("/");
 }
 
-async function walk(root: string): Promise<Walked> {
+async function walk(root: string, excludeGlobs: readonly Bun.Glob[]): Promise<Walked> {
   const allEntries = [
     ...new Bun.Glob("**/*").scanSync({ cwd: root, dot: true, onlyFiles: false, followSymlinks: false }),
   ].sort(compareStrings);
@@ -131,17 +156,35 @@ async function walk(root: string): Promise<Walked> {
     symlinks.add(entry);
   }
 
+  const configRoots = new Set<string>();
+  if (excludeGlobs.length > 0) {
+    for (const directory of directories) {
+      if (matchesAny(directory, excludeGlobs)) configRoots.add(directory);
+    }
+  }
+  const allRoots = new Set<string>([...excludedRoots, ...configRoots]);
+  const sortedRoots = pruneNestedRoots(allRoots);
+
   const details: string[] = [];
-  const sortedExcluded = [...excludedRoots].sort(compareStrings);
-  for (const excluded of sortedExcluded) details.push(`excluded directory: ${excluded}`);
-  const sortedSymlinks = [...symlinks].sort(compareStrings);
+  for (const excluded of sortedRoots) {
+    const label = configRoots.has(excluded) && !excludedRoots.has(excluded) ? "excluded by config" : "excluded directory";
+    details.push(`${label}: ${excluded}`);
+  }
+  const sortedSymlinks = [...symlinks]
+    .filter((symlink) => !isUnderAny(symlink, allRoots))
+    .sort(compareStrings);
   for (const symlink of sortedSymlinks) details.push(`skipped symlink: ${symlink}`);
 
-  let skippedPaths = sortedExcluded.length + sortedSymlinks.length;
+  let skippedPaths = sortedRoots.length + sortedSymlinks.length;
   const files: ScannedFile[] = [];
   const sortedFileEntries = [...fileEntries].sort(compareStrings);
   for (const relPath of sortedFileEntries) {
-    if (isUnderAny(relPath, excludedRoots)) continue;
+    if (isUnderAny(relPath, allRoots)) continue;
+    if (matchesAny(relPath, excludeGlobs)) {
+      skippedPaths += 1;
+      details.push(`excluded by config: ${relPath}`);
+      continue;
+    }
     if (relPath === ROOT_ENV) continue;
     const file = Bun.file(`${root}/${relPath}`);
     const size = file.size;
@@ -266,9 +309,10 @@ function createContext(
   };
 }
 
-export async function runScan(root: string): Promise<ScanResult> {
+export async function runScan(root: string, options: ScanOptions = {}): Promise<ScanRunResult> {
   const rootPath = toAbsolutePath(root);
-  const walked = await walk(rootPath);
+  const excludeGlobs = (options.exclude ?? []).map((pattern) => new Bun.Glob(pattern));
+  const walked = await walk(rootPath, excludeGlobs);
   let envTracking: EnvTracking | null = null;
   if (walked.fileEntries.has(ROOT_ENV) || walked.symlinks.has(ROOT_ENV)) {
     envTracking = await readEnvTracking(rootPath);
@@ -276,10 +320,16 @@ export async function runScan(root: string): Promise<ScanResult> {
   const skipped: SkippedCheck[] = [];
   const context = createContext(rootPath, walked, envTracking, skipped);
   const findings: Finding[] = [];
+  const skippedFacts: SkippedFact[] = [];
   for (const check of checks) {
     const result = check.run(context);
     findings.push(...result.findings);
-    if (result.skipped !== undefined) skipped.push(...result.skipped);
+    if (result.skipped !== undefined) {
+      skipped.push(...result.skipped);
+      for (const entry of result.skipped) {
+        skippedFacts.push({ check: check.id, name: entry.name, reason: entry.reason });
+      }
+    }
   }
-  return { findings, skipped, notes: walked.notes };
+  return { findings, skipped, skippedFacts, notes: walked.notes };
 }

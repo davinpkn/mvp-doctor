@@ -1,0 +1,5 @@
+{
+  "ignore": [
+    { "check": "unbounded-reads", "path": "scripts/**", "reason": "admin script" }
+  ]
+}

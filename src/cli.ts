@@ -1,4 +1,4 @@
-import { ConfigNotFoundError, loadConfig } from "./config";
+import { applyConfig, ConfigError, ConfigNotFoundError, loadConfig, type Config } from "./config";
 import { buildReport, renderJson, renderMarkdown } from "./report";
 import type { Report } from "./report";
 import { runScan, toAbsolutePath } from "./scan";
@@ -160,22 +160,25 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
 
+  const targetPath = toAbsolutePath(options.target);
+  let config: Config;
   try {
-    await loadConfig(options.configPath);
+    config = await loadConfig(options.configPath, targetPath);
   } catch (error) {
-    if (error instanceof ConfigNotFoundError) return usageError(error.message);
+    if (error instanceof ConfigNotFoundError || error instanceof ConfigError) return usageError(error.message);
     throw error;
   }
-
-  const targetPath = toAbsolutePath(options.target);
   if (!(await isDirectory(targetPath))) {
     return usageError(`target must be a directory: ${options.target}`);
   }
 
-  const scan = await runScan(targetPath);
+  const scan = await runScan(targetPath, { exclude: config.exclude });
+  const applied = applyConfig(scan.findings, scan.skippedFacts, config);
   const report = buildReport({
-    findings: scan.findings,
-    skippedChecks: scan.skipped,
+    findings: applied.findings,
+    skippedChecks: applied.skipped,
+    ignoredFindings: applied.ignoredFindings,
+    disabled: applied.disabled,
     notes: scan.notes,
     target: targetPath,
   });
