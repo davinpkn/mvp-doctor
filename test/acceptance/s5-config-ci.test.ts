@@ -34,7 +34,7 @@ describe("criterion 32 - the JSON report contract", () => {
       const report = parseReport(run);
       expect(report.schemaVersion).toBe(1);
       expect(report.tool.name).toBe("mvp-doctor");
-      expect(report.tool.version).toBe("0.1.0");
+      expect(report.tool.version).toBe("0.1.1");
       expect(Array.isArray(report.findings)).toBe(true);
       expect(Array.isArray(report.skippedChecks)).toBe(true);
       expect(Array.isArray(report.ignoredFindings)).toBe(true);

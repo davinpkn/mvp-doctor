@@ -135,7 +135,7 @@ describe("criterion 10: a single fixed read-only subprocess", () => {
       engines?: { node?: string };
     };
     expect(pkg.name).toBe("mvp-doctor");
-    expect(pkg.version).toBe("0.1.0");
+    expect(pkg.version).toBe("0.1.1");
     expect(pkg.type).toBe("module");
     expect(pkg.bin?.["mvp-doctor"]).toBe("./bin/mvp-doctor");
     expect(pkg.scripts?.typecheck).toBe("bun scripts/typecheck.ts");

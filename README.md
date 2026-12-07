@@ -42,7 +42,7 @@ directory.
 Run it directly with Bun:
 
 ```sh
-bunx mvp-doctor@0.1.0 .
+bunx mvp-doctor .
 ```
 
 Nothing else is required: no clone, no account, no configuration file. The first `bunx` run
@@ -131,7 +131,7 @@ An unknown key or check id exits `2` without scanning. A missing `reason` prints
 ```json
 {
   "schemaVersion": 1,
-  "tool": { "name": "mvp-doctor", "version": "0.1.0" },
+  "tool": { "name": "mvp-doctor", "version": "0.1.1" },
   "summary": { "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0, "ignored": 0, "disabled": 0 },
   "findings": [],
   "skippedChecks": [],

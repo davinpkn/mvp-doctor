@@ -43,7 +43,7 @@ describe("report contract", () => {
       "scanNotes",
     ]);
     expect(parsed.schemaVersion).toBe(1);
-    expect(parsed.tool).toEqual({ name: "mvp-doctor", version: "0.1.0" });
+    expect(parsed.tool).toEqual({ name: "mvp-doctor", version: "0.1.1" });
     expect(parsed.generatedAt).toBe("2026-12-07T00:00:00.000Z");
     expect(parsed.target).toBe("/abs/target");
     expect(Array.isArray(parsed.findings)).toBe(true);

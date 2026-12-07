@@ -1,6 +1,6 @@
 {
   "name": "mvp-doctor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Read-only audit for AI-generated TypeScript MVPs: leaked keys, missing Supabase RLS, unguarded service-role routes, unbounded reads, N+1, unvalidated bodies, uncapped LLM calls and hidden build errors. Bun-only, offline, zero cost.",
   "license": "MIT",

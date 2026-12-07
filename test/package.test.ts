@@ -126,7 +126,7 @@ describe("criterion 42 - Bun-only package and runtime", () => {
   test("criterion 42: no engines.node, a bun bin shebang and no node: import or network API in src", async () => {
     const pkg = await readPackageJson();
     expect(pkg.name).toBe("mvp-doctor");
-    expect(pkg.version).toBe("0.1.0");
+    expect(pkg.version).toBe("0.1.1");
     expect(pkg.bin?.["mvp-doctor"]).toBe("./bin/mvp-doctor");
     expect(pkg.engines?.node).toBeUndefined();
     expect(Object.keys(pkg.dependencies ?? {})).toEqual(["typescript"]);
@@ -172,7 +172,7 @@ describe("criterion 43 - the README documents the product", () => {
 
   test("criterion 43: install, local run, flags, exit codes and the fail-on default are stated", async () => {
     const readme = await readText("README.md");
-    expect(readme).toContain("bunx mvp-doctor@0.1.0");
+    expect(readme).toContain("bunx mvp-doctor");
     expect(readme).toContain("bun run bin/mvp-doctor <path>");
     for (const flag of ["--out", "--json", "--fail-on", "--config", "--no-color", "--help", "--version"]) {
       expect(readme).toContain(`\`${flag}`);

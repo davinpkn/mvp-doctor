@@ -497,11 +497,11 @@ describe("criterion 12 - help and version", () => {
     expect(run.stdout).not.toContain("--patch");
   });
 
-  test("criterion 12: --version prints 0.1.0 and exits 0", () => {
+  test("criterion 12: --version prints 0.1.1 and exits 0", () => {
     const run = runCli(["--version"]);
     expect(run.exitCode).toBe(0);
     expect(run.stderr).toBe("");
-    expect(run.stdout).toBe("0.1.0\n");
+    expect(run.stdout).toBe("0.1.1\n");
   });
 });
 

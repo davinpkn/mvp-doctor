@@ -70,7 +70,7 @@ describe("criterion 42 - Bun-only package and runtime", () => {
   test("criterion 42: no engines.node, a Bun shebang, no node:* import in src and a run with no node on PATH", async () => {
     const pkg = await packageJson();
     expect(pkg.name).toBe("mvp-doctor");
-    expect(pkg.version).toBe("0.1.0");
+    expect(pkg.version).toBe("0.1.1");
     expect(pkg.bin?.["mvp-doctor"]).toBe("./bin/mvp-doctor");
     expect(pkg.engines?.node).toBeUndefined();
 
@@ -130,7 +130,7 @@ describe("criterion 43 - the README documents the product", () => {
     expect(readme).toContain("zero network requests");
     expect(readme).toContain("no account, API key or LLM");
     expect(readme).toContain("The first `bunx` run downloads the package");
-    expect(readme).toContain("bunx mvp-doctor@0.1.0");
+    expect(readme).toContain("bunx mvp-doctor");
     expect(readme).toContain("bun run bin/mvp-doctor <path>");
     expect(readme).toContain("bunx mvp-doctor");
   });

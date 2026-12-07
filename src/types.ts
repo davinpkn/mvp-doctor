@@ -1,5 +1,5 @@
 export const TOOL_NAME = "mvp-doctor";
-export const TOOL_VERSION = "0.1.0";
+export const TOOL_VERSION = "0.1.1";
 export const SCHEMA_VERSION = 1;
 
 export type Severity = "critical" | "high" | "medium" | "low" | "info";
