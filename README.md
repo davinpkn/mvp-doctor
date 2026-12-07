@@ -12,7 +12,7 @@ diagnoses; it does not operate.
 - A scan makes zero network requests and needs no account, API key or LLM.
 - The scan is read-only: it never edits the repository, never applies a fix and never emits code
   changes. The only write is the optional `--out FILE` report.
-- `bun install` is the one-time network step. After that the tool runs offline.
+- The first `bunx` run downloads the package; after that the tool runs offline.
 - Findings are sorted by severity, then file and line: `critical`, `high`, `medium`, `low`, `info`.
 
 ## The eight checks
@@ -39,34 +39,34 @@ directory.
 
 ## Install
 
-Clone the repository, then run the one-time install:
+Run it directly with Bun:
 
 ```sh
-bun install
+bunx mvp-doctor@0.1.0 .
 ```
 
-This is the only step that uses the network. It downloads the runtime dependency `typescript` and
-the dev dependency `@types/bun`.
+Nothing else is required: no clone, no account, no configuration file. The first `bunx` run
+downloads the package and its one runtime dependency (`typescript`); after that the tool runs
+offline.
 
 ## Run a scan
 
-From the repository root:
+From any repository:
 
 ```sh
-bun run bin/mvp-doctor <path>
+bunx mvp-doctor <path>
 ```
 
 For example:
 
 ```sh
-bun run bin/mvp-doctor .
-bun run bin/mvp-doctor ../my-mvp
-bun run bin/mvp-doctor ../my-mvp --json
-bun run bin/mvp-doctor ../my-mvp --out report.md
+bunx mvp-doctor .
+bunx mvp-doctor ../my-mvp
+bunx mvp-doctor ../my-mvp --json
+bunx mvp-doctor ../my-mvp --out report.md
 ```
 
-The package is not published yet, so `bunx mvp-doctor` only works after a future publish. Use
-`bun run bin/mvp-doctor` against a local checkout.
+To work on a local checkout instead, run `bun run bin/mvp-doctor <path>`.
 
 ## Usage
 
