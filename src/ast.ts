@@ -240,3 +240,24 @@ export function isAsyncFunction(node: ts.FunctionLikeDeclaration): boolean {
   const modifiers = ts.canHaveModifiers(node) ? ts.getModifiers(node) : undefined;
   return modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.AsyncKeyword) === true;
 }
+
+export function hasModifier(node: ts.Node, kind: ts.SyntaxKind): boolean {
+  const modifiers = ts.canHaveModifiers(node) ? ts.getModifiers(node) : undefined;
+  return modifiers?.some((modifier) => modifier.kind === kind) === true;
+}
+
+// Finds the initializer of a top-level or nested `const name = ...` in one file, so a
+// check can resolve an object literal passed to a call through a local variable.
+export function findVariableInitializer(
+  sourceFile: ts.SourceFile,
+  name: string,
+): ts.Expression | undefined {
+  let found: ts.Expression | undefined;
+  walk(sourceFile, (node) => {
+    if (found !== undefined) return;
+    if (!ts.isVariableDeclaration(node) || node.initializer === undefined) return;
+    if (!ts.isIdentifier(node.name) || node.name.text !== name) return;
+    found = node.initializer;
+  });
+  return found;
+}

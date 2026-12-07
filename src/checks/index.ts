@@ -1,4 +1,7 @@
 import type { Check } from "../types";
+import { buildIgnoresErrorsCheck } from "./build-ignores-errors";
+import { inputValidationCheck } from "./input-validation";
+import { llmCostCheck } from "./llm-cost";
 import { nPlusOneCheck } from "./n-plus-one";
 import { privilegedClientCheck } from "./privileged";
 import { supabaseRlsCheck } from "./rls";
@@ -11,4 +14,7 @@ export const checks: Check[] = [
   privilegedClientCheck,
   unboundedReadsCheck,
   nPlusOneCheck,
+  buildIgnoresErrorsCheck,
+  inputValidationCheck,
+  llmCostCheck,
 ];
