@@ -238,6 +238,27 @@ describe("criterion 31: rate limit on a public route", () => {
     expect(imported).toHaveLength(0);
   });
 
+  test("criterion 31 (regression): @/ and ~/ aliases resolve from the scan root and a missing marker still reports", async () => {
+    const route = [
+      "export async function POST(request: Request) {",
+      '  return client.responses.create({ model: "gpt-4o-mini", max_output_tokens: 100 }, { timeout: 1_000 });',
+      "}",
+    ].join("\n");
+    const marker = "export const limiter = rateLimit({ limit: 10 });";
+
+    const findings = await scanFiles({
+      "app/api/aliased/route.ts": 'import { limiter } from "@/lib/limiter";\n\n' + route,
+      "app/api/tilde/route.ts": 'import { limiter } from "~/lib/limiter";\n\n' + route,
+      "app/api/relative/route.ts": 'import { limiter } from "../../../lib/limiter";\n\n' + route,
+      "app/api/bare/route.ts": route,
+      "lib/limiter.ts": marker,
+    });
+
+    expect(
+      findings.filter((finding) => finding.code === "no-rate-limit").map((finding) => finding.file),
+    ).toEqual(["app/api/bare/route.ts"]);
+  });
+
   test("criterion 31 (negative): a plain lib module with an LLM call is not a public route", async () => {
     const source = [
       "export async function run() {",

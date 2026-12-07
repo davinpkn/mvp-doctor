@@ -148,6 +148,64 @@ describe("criterion 17: supabase-rls reports the final state of each table", () 
     expect(findings[0].remediation).toContain("alter table public.real enable row level security;");
   });
 
+  test("criterion 17 (regression): block comments are stripped and keep their line numbers", async () => {
+    const sql = [
+      "create table public.block_commented (id int);",
+      "/* alter table public.block_commented enable row level security; */",
+      "create table public.real_enable (id int);",
+      "alter table public.real_enable enable row level security;",
+      "-- note: the /* here is not a block comment",
+      "create table public.after_line_comment (id int);",
+      "/*",
+      "create table public.phantom (id int);",
+      "alter table public.phantom enable row level security;",
+      "create table public.nested_phantom (id int);",
+      "/* nested */ create table public.still_phantom (id int); */",
+      "create table public.trailing_after_block (id int);",
+    ].join("\n");
+    const { findings } = await scanFiles({
+      "supabase/migrations/20240101000000_block_comments.sql": sql,
+    });
+
+    const expectedLines = [
+      lineOfText(sql, "create table public.block_commented"),
+      lineOfText(sql, "create table public.after_line_comment"),
+      lineOfText(sql, "create table public.trailing_after_block"),
+    ].sort((left, right) => left - right);
+    expect(findings.map((finding) => finding.line).sort((left, right) => left - right)).toEqual(expectedLines);
+    expect(findings.every((finding) => finding.code === "rls-not-enabled")).toBe(true);
+    expect(findings.every((finding) => finding.severity === "high")).toBe(true);
+    const commented = findings.find((finding) => finding.title.includes("public.block_commented"));
+    expect(commented?.remediation).toContain(
+      "alter table public.block_commented enable row level security;",
+    );
+  });
+
+  test("criterion 17 (regression): alter table if exists enable and disable are recognized", async () => {
+    const sql = [
+      "create table public.protected (id int);",
+      "alter table if exists public.protected enable row level security;",
+      "create table public.only_protected (id int);",
+      "alter table if exists only public.only_protected enable row level security;",
+      "create table public.ifexists_disabled (id int);",
+      "alter table if exists public.ifexists_disabled enable row level security;",
+      "alter table if exists public.ifexists_disabled disable row level security;",
+      "create table public.unprotected (id int);",
+    ].join("\n");
+    const { findings } = await scanFiles({
+      "supabase/migrations/20240101000000_if_exists.sql": sql,
+    });
+
+    expect(findings.map((finding) => `${finding.code}:${finding.line}`).sort()).toEqual(
+      [
+        `rls-not-enabled:${lineOfText(sql, "create table public.unprotected")}`,
+        `rls-disabled:${lineOfText(sql, "alter table if exists public.ifexists_disabled disable")}`,
+      ].sort(),
+    );
+    expect(findings.some((finding) => finding.title.includes("public.protected"))).toBe(false);
+    expect(findings.some((finding) => finding.title.includes("public.only_protected"))).toBe(false);
+  });
+
   test("criterion 17: one finding per table at the last disable", async () => {
     const sql = [
       "create table public.flip (id int);",

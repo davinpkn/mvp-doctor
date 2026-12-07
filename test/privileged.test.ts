@@ -106,6 +106,86 @@ describe("criterion 19: service-role route without an auth guard", () => {
     expect(findings.every((finding) => finding.title === NO_AUTH)).toBe(true);
   });
 
+  test("criterion 19 (regression): exported handler aliases in route files are resolved", async () => {
+    const aliasConst = [
+      ADMIN_IMPORT,
+      ...ADMIN_COPY,
+      "",
+      "const handler = async () => {",
+      '  const { data } = await supabaseAdmin.from("alias_const").select("*").limit(1);',
+      "  return Response.json(data);",
+      "};",
+      "",
+      "export const POST = handler;",
+    ].join("\n");
+    const aliasFunction = [
+      ADMIN_IMPORT,
+      ...ADMIN_COPY,
+      "",
+      "async function handler() {",
+      '  const { data } = await supabaseAdmin.from("alias_function").select("*").limit(1);',
+      "  return Response.json(data);",
+      "}",
+      "",
+      "export { handler as GET };",
+    ].join("\n");
+    const aliasNamed = [
+      ADMIN_IMPORT,
+      ...ADMIN_COPY,
+      "",
+      "const POST = async () => {",
+      '  const { data } = await supabaseAdmin.from("alias_named").select("*").limit(1);',
+      "  return Response.json(data);",
+      "};",
+      "",
+      "export { POST };",
+    ].join("\n");
+    const inline = [
+      ADMIN_IMPORT,
+      ...ADMIN_COPY,
+      "",
+      "export const POST = async () => {",
+      '  const { data } = await supabaseAdmin.from("inline").select("*").limit(1);',
+      "  return Response.json(data);",
+      "};",
+    ].join("\n");
+    const outsideRoute = [
+      ADMIN_IMPORT,
+      ...ADMIN_COPY,
+      "",
+      "const handler = async () => {",
+      '  const { data } = await supabaseAdmin.from("not_a_route").select("*").limit(1);',
+      "  return Response.json(data);",
+      "};",
+      "",
+      "export const POST = handler;",
+    ].join("\n");
+
+    const findings = await scanFiles({
+      "app/api/alias-const/route.ts": aliasConst,
+      "app/api/alias-function/route.ts": aliasFunction,
+      "app/api/alias-named/route.ts": aliasNamed,
+      "app/api/inline/route.ts": inline,
+      "lib/handlers.ts": outsideRoute,
+    });
+
+    expect(findings.map((finding) => `${finding.file}:${finding.line}`).sort()).toEqual(
+      [
+        `app/api/alias-const/route.ts:${lineOfText(aliasConst, 'supabaseAdmin.from("alias_const")')}`,
+        `app/api/alias-function/route.ts:${lineOfText(aliasFunction, 'supabaseAdmin.from("alias_function")')}`,
+        `app/api/alias-named/route.ts:${lineOfText(aliasNamed, 'supabaseAdmin.from("alias_named")')}`,
+        `app/api/inline/route.ts:${lineOfText(inline, 'supabaseAdmin.from("inline")')}`,
+      ].sort(),
+    );
+    for (const finding of findings) {
+      expect(finding.code).toBe("admin-route-no-auth");
+      expect(finding.severity).toBe("high");
+      expect(finding.confidence).toBe("likely");
+      expect(finding.title).toBe(NO_AUTH);
+      expect(finding.file).not.toBe("lib/handlers.ts");
+    }
+  });
+
   test("criterion 19: .rpc and auth.admin calls are admin usage", async () => {
     const source = [
       ADMIN_IMPORT,

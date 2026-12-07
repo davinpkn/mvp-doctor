@@ -12,11 +12,11 @@ const CREATE_TABLE = new RegExp(
   "gi",
 );
 const ENABLE_RLS = new RegExp(
-  `\\balter\\s+table\\s+(?:only\\s+)?(${TABLE_NAME})\\s+enable\\s+row\\s+level\\s+security\\b`,
+  `\\balter\\s+table\\s+(?:if\\s+exists\\s+)?(?:only\\s+)?(${TABLE_NAME})\\s+enable\\s+row\\s+level\\s+security\\b`,
   "gi",
 );
 const DISABLE_RLS = new RegExp(
-  `\\balter\\s+table\\s+(?:only\\s+)?(${TABLE_NAME})\\s+disable\\s+row\\s+level\\s+security\\b`,
+  `\\balter\\s+table\\s+(?:if\\s+exists\\s+)?(?:only\\s+)?(${TABLE_NAME})\\s+disable\\s+row\\s+level\\s+security\\b`,
   "gi",
 );
 const DROP_TABLE = new RegExp(
@@ -60,6 +60,58 @@ function stripLineComments(text: string): string {
       return index === -1 ? line : line.slice(0, index);
     })
     .join("\n");
+}
+
+function stripBlockComments(text: string): string {
+  let stripped = "";
+  let depth = 0;
+  let lineComment = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const character = text.charAt(index);
+    const next = text.charAt(index + 1);
+    if (character === "\n") {
+      lineComment = false;
+      stripped += character;
+      continue;
+    }
+    if (lineComment) {
+      stripped += character;
+      continue;
+    }
+    if (depth > 0) {
+      if (character === "/" && next === "*") {
+        depth += 1;
+        stripped += "  ";
+        index += 1;
+        continue;
+      }
+      if (character === "*" && next === "/") {
+        depth -= 1;
+        stripped += "  ";
+        index += 1;
+        continue;
+      }
+      stripped += " ";
+      continue;
+    }
+    if (character === "-" && next === "-") {
+      lineComment = true;
+      stripped += character;
+      continue;
+    }
+    if (character === "/" && next === "*") {
+      depth = 1;
+      stripped += "  ";
+      index += 1;
+      continue;
+    }
+    stripped += character;
+  }
+  return stripped;
+}
+
+function stripComments(text: string): string {
+  return stripLineComments(stripBlockComments(text));
 }
 
 function lineStarts(text: string): number[] {
@@ -115,7 +167,7 @@ function normalizeTableName(raw: string): string {
 }
 
 function tableEvents(path: string, text: string, startSequence: number): TableEvent[] {
-  const stripped = stripLineComments(text);
+  const stripped = stripComments(text);
   const starts = lineStarts(stripped);
   const located: { kind: EventKind; table: string; index: number }[] = [];
   const patterns: { kind: EventKind; pattern: RegExp }[] = [

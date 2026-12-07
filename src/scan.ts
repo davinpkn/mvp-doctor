@@ -231,9 +231,15 @@ function resolveImport(
   specifier: string,
   filesByPath: Map<string, ScannedFile>,
 ): string | undefined {
-  if (!specifier.startsWith("./") && !specifier.startsWith("../")) return undefined;
-  const baseDirectory = fromPath.includes("/") ? fromPath.slice(0, fromPath.lastIndexOf("/")) : "";
-  const base = normalizeRelPath(baseDirectory === "" ? specifier : `${baseDirectory}/${specifier}`);
+  let base: string | undefined;
+  if (specifier.startsWith("@/") || specifier.startsWith("~/")) {
+    base = normalizeRelPath(specifier.slice(2));
+  } else if (specifier.startsWith("./") || specifier.startsWith("../")) {
+    const baseDirectory = fromPath.includes("/") ? fromPath.slice(0, fromPath.lastIndexOf("/")) : "";
+    base = normalizeRelPath(baseDirectory === "" ? specifier : `${baseDirectory}/${specifier}`);
+  } else {
+    return undefined;
+  }
   if (base === undefined) return undefined;
   const candidates: string[] = [base];
   for (const extension of SOURCE_EXTENSIONS) candidates.push(`${base}${extension}`);

@@ -401,6 +401,15 @@ function collectHandlers(file: ScannedFile, sourceFile: ts.SourceFile): HandlerS
         }
         continue;
       }
+      if (ts.isExportDeclaration(statement)) {
+        if (statement.exportClause === undefined || !ts.isNamedExports(statement.exportClause)) continue;
+        for (const element of statement.exportClause.elements) {
+          if (!HTTP_METHODS.has(element.name.text)) continue;
+          const local = element.propertyName?.text ?? element.name.text;
+          add(element.name.text, resolveNamedFunction(sourceFile, local));
+        }
+        continue;
+      }
       if (!ts.isVariableStatement(statement)) continue;
       if (!hasModifier(statement, ts.SyntaxKind.ExportKeyword)) continue;
       for (const declaration of statement.declarationList.declarations) {
@@ -408,6 +417,7 @@ function collectHandlers(file: ScannedFile, sourceFile: ts.SourceFile): HandlerS
         if (declaration.initializer === undefined) continue;
         const value = unwrapExpression(declaration.initializer);
         if (isFunctionNode(value)) add(declaration.name.text, value);
+        else if (ts.isIdentifier(value)) add(declaration.name.text, resolveNamedFunction(sourceFile, value.text));
       }
     }
   }
