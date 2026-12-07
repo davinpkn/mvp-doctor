@@ -1,12 +1,36 @@
 {
   "name": "mvp-doctor",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
-  "description": "Read-only diagnosis for TypeScript MVPs",
+  "description": "Read-only audit for AI-generated TypeScript MVPs: leaked keys, missing Supabase RLS, unguarded service-role routes, unbounded reads, N+1, unvalidated bodies, uncapped LLM calls and hidden build errors. Bun-only, offline, zero cost.",
   "license": "MIT",
   "bin": {
     "mvp-doctor": "./bin/mvp-doctor"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "keywords": [
+    "audit",
+    "ai-generated",
+    "bun",
+    "cli",
+    "security",
+    "static-analysis",
+    "supabase",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/davinpkn/mvp-doctor.git"
+  },
+  "homepage": "https://github.com/davinpkn/mvp-doctor#readme",
+  "bugs": {
+    "url": "https://github.com/davinpkn/mvp-doctor/issues"
+  },
+  "engines": {
+    "bun": ">=1.2.0"
   },
   "scripts": {
     "typecheck": "bun scripts/typecheck.ts",
