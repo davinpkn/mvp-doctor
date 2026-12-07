@@ -1,6 +1,7 @@
 {
   "name": "mvp-doctor",
   "version": "0.1.0",
+  "private": true,
   "type": "module",
   "description": "Read-only diagnosis for TypeScript MVPs",
   "license": "MIT",

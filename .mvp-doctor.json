@@ -1,0 +1,44 @@
+{
+  "ignore": [
+    {
+      "check": "secrets",
+      "path": "test/fixtures/**",
+      "reason": "intentional fake secrets"
+    },
+    {
+      "check": "secrets",
+      "path": "test/*.test.ts",
+      "reason": "fake secret literals used by the unit tests"
+    },
+    {
+      "check": "build-ignores-errors",
+      "path": "test/fixtures/**",
+      "reason": "fixtures are deliberately broken for this check"
+    },
+    {
+      "check": "privileged-client",
+      "path": "test/fixtures/**",
+      "reason": "fixtures expose an unguarded privileged client on purpose"
+    },
+    {
+      "check": "unbounded-reads",
+      "path": "test/fixtures/**",
+      "reason": "fixtures contain unbounded queries on purpose"
+    },
+    {
+      "check": "n-plus-one",
+      "path": "test/fixtures/**",
+      "reason": "fixtures contain queries inside loops on purpose"
+    },
+    {
+      "check": "input-validation",
+      "path": "test/fixtures/**",
+      "reason": "fixtures read request bodies without a schema on purpose"
+    },
+    {
+      "check": "llm-cost",
+      "path": "test/fixtures/**",
+      "reason": "fixtures call LLMs without caps or rate limits on purpose"
+    }
+  ]
+}
