@@ -160,3 +160,83 @@ export function chainRoot(expression: ts.Expression): ts.Expression {
     return current;
   }
 }
+
+export interface ChainCall {
+  name: string;
+  call: ts.CallExpression;
+}
+
+// Lists the calls of one member chain from the root call to the outermost call, so
+// `supabase.from("x").select("*").limit(20)` yields [from, select, limit].
+export function chainCalls(call: ts.CallExpression): ChainCall[] {
+  const calls: ChainCall[] = [];
+  let current: ts.Expression = call;
+  for (;;) {
+    const expression = unwrapExpression(current);
+    if (!ts.isCallExpression(expression)) break;
+    const name = calleeName(expression);
+    if (name !== undefined) calls.push({ name, call: expression });
+    const callee = unwrapExpression(expression.expression);
+    if (ts.isPropertyAccessExpression(callee) || ts.isElementAccessExpression(callee)) {
+      current = callee.expression;
+      continue;
+    }
+    break;
+  }
+  calls.reverse();
+  return calls;
+}
+
+// Climbs from a node through member access, calls, await and assertion wrappers to the
+// outermost call of its chain, so one chain is analyzed once.
+export function outermostCall(node: ts.Node): ts.CallExpression | undefined {
+  let current: ts.Node = node;
+  let lastCall: ts.CallExpression | undefined = ts.isCallExpression(node) ? node : undefined;
+  for (;;) {
+    const parent = current.parent;
+    if (parent === undefined) return lastCall;
+    if (ts.isPropertyAccessExpression(parent) && parent.expression === current) {
+      current = parent;
+      continue;
+    }
+    if (ts.isElementAccessExpression(parent) && parent.expression === current) {
+      current = parent;
+      continue;
+    }
+    if (ts.isCallExpression(parent) && parent.expression === current) {
+      lastCall = parent;
+      current = parent;
+      continue;
+    }
+    if (ts.isAwaitExpression(parent) && parent.expression === current) {
+      current = parent;
+      continue;
+    }
+    if (ts.isParenthesizedExpression(parent) && parent.expression === current) {
+      current = parent;
+      continue;
+    }
+    if (ts.isAsExpression(parent) && parent.expression === current) {
+      current = parent;
+      continue;
+    }
+    if (ts.isSatisfiesExpression(parent) && parent.expression === current) {
+      current = parent;
+      continue;
+    }
+    if (ts.isNonNullExpression(parent) && parent.expression === current) {
+      current = parent;
+      continue;
+    }
+    if (ts.isTypeAssertionExpression(parent) && parent.expression === current) {
+      current = parent;
+      continue;
+    }
+    return lastCall;
+  }
+}
+
+export function isAsyncFunction(node: ts.FunctionLikeDeclaration): boolean {
+  const modifiers = ts.canHaveModifiers(node) ? ts.getModifiers(node) : undefined;
+  return modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.AsyncKeyword) === true;
+}

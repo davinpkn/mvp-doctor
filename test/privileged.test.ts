@@ -59,7 +59,8 @@ describe("criterion 19: service-role route without an auth guard", () => {
       expect(finding.confidence).toBe("likely");
       expect(finding.check).toBe("privileged-client");
     }
-    expect(result.findings.some((finding) => finding.file === "app/api/session/route.ts")).toBe(false);
+    // S3: the session route reads without a limit, so filter to this check's findings.
+    expect(findings.some((finding) => finding.file === "app/api/session/route.ts")).toBe(false);
   });
 
   test("criterion 19: every App Router HTTP method is covered with every mutation operation", async () => {
