@@ -1,9 +1,9 @@
 # MVP Doctor v0.1
 
 **Approved**: 2026-12-07 - user: "aprovado"
-**Settled mid-build:** none
-**Review:** not sent
-**Fix pass:** not started
+**Settled mid-build:** typecheck excludes `test/fixtures` because fixture sources are scan data, not program source; `package.json` is `"private": true` until a publish is approved; two review notes are accepted as v0.1 limitations - an opaque LLM `body`/`options` is not judged (F5) and a symlink to a directory is skipped but not counted in `Scan notes` (F6).
+**Review:** CHANGES REQUESTED - 2 major (RLS trusted block-commented SQL; App Router handler aliases missed), 2 minor (`alter table if exists` unrecognized; `@/` import alias not followed) and 2 notes; 46 criteria probed, 42 pass, 4 fail - see `.specs/features/v0.1/review.md`.
+**Fix pass:** the 4 findings fixed at `75c851f` with a regression test each and its negative control; the 2 notes accepted as limitations; `bun test` 303 pass, `bun run typecheck` no diagnostics.
 **Break the plan:** round 1 - critical: 4 - RLS guidance warns and requires policies before enable; a tracked `.env` is detected with read-only `git ls-files`; an auth call only counts when its result is checked; privileged-client covers every HTTP method, mutation, alias and framework. High findings widened RLS to a final-state pass, select/loop/build/config/input/LLM shapes, Bun-only typecheck and local-run packaging; user-directed after the round: all code fixes removed - no `--fix`, no `--patch`, no patch module and no `fixes[]`; the scan is read-only and the only write is `--out`.
 
 ## Problem
