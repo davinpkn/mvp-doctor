@@ -21,7 +21,9 @@ describe("criterion 3: tracked and ignored .env state", () => {
       initRepo(directory);
       const result = await runScan(directory);
       expect(result.findings).toHaveLength(0);
-      expect(result.skipped).toHaveLength(0);
+      // S2: a target with no supabase/migrations directory legitimately lists supabase-rls
+      // under Not verified; this assertion narrows to the env-related entries it owns.
+      expect(result.skipped.filter((entry) => entry.name !== "supabase-rls")).toHaveLength(0);
     });
   });
 
@@ -38,7 +40,8 @@ describe("criterion 3: tracked and ignored .env state", () => {
       expect(finding.file).toBe(".env");
       expect(finding.line).toBe(1);
       expect(finding.remediation).toBe("append .env to .gitignore");
-      expect(result.skipped).toHaveLength(0);
+      // S2: supabase-rls is Not verified without a migrations directory; no other skip belongs here.
+      expect(result.skipped.filter((entry) => entry.name !== "supabase-rls")).toHaveLength(0);
     });
   });
 
@@ -127,7 +130,8 @@ describe("criterion 3: tracked and ignored .env state", () => {
       initRepo(directory);
       const result = await runScan(directory);
       expect(result.findings).toHaveLength(0);
-      expect(result.skipped).toHaveLength(0);
+      // S2: supabase-rls is Not verified without a migrations directory; no other skip belongs here.
+      expect(result.skipped.filter((entry) => entry.name !== "supabase-rls")).toHaveLength(0);
     });
   });
 
