@@ -1,0 +1,20 @@
+{
+  "name": "mvp-doctor",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Read-only diagnosis for TypeScript MVPs",
+  "license": "MIT",
+  "bin": {
+    "mvp-doctor": "./bin/mvp-doctor"
+  },
+  "scripts": {
+    "typecheck": "bun scripts/typecheck.ts",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "typescript": "5.9.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5"
+  }
+}
