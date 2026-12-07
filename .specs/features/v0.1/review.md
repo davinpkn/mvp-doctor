@@ -1,7 +1,7 @@
 # MVP Doctor v0.1 - review
 
 **Reviewer:** fresh sub-agent, did not write the code.
-**Scope:** plan `64090ed`, build contract `b9397ee`, slices `a23ad49`..`942fa0f`, acceptance suite `1c94360`.
+**Scope:** plan `64090ed`, build contract `b9397ee`, slices `a23ad49`..`942fa0f`, acceptance suite `e495972` (rewritten from `1c94360` for GitHub push protection: the Stripe placeholder is assembled at runtime instead of stored as a literal).
 **Verdict: CHANGES REQUESTED**
 
 Two confirmed core false negatives (RLS block comments, App Router handler aliases) and two

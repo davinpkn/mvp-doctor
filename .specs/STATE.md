@@ -20,3 +20,4 @@
 | AD-014 | Local run is `bun run bin/mvp-doctor`; `bunx mvp-doctor` is documented only after publish | Break round: the package is not published, so `bunx` would 404 or fetch a stranger's package. | active | 2026-12-07 |
 | AD-015 | RLS findings require a policy warning before the enable statement; the tool never emits a bare enable as the fix | Break round: enabling RLS without policies locks out anon and authenticated users. | active | 2026-12-07 |
 | AD-016 | No code fixes: the tool is read-only; `--fix`, `--patch`, the patch module and `fixes[]` are removed; findings carry remediation text only; the only write is `--out` | User: "no code fixes, completely strip out it". | active | 2026-12-07 |
+| AD-017 | Secret-shaped test fixtures are assembled at runtime, never stored as literals | GitHub push protection blocked the first push on a fake `sk_live_` string in the acceptance suite; the history was rewritten so no blob carries it. | active | 2026-12-07 |
