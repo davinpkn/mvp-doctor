@@ -125,12 +125,12 @@ describe("criterion 43 - the README documents the product", () => {
     }
   });
 
-  test("criterion 43: zero network, one-time bun install, install and local-run usage are stated", async () => {
+  test("criterion 43: zero network, one-time download, install and local-run usage are stated", async () => {
     const readme = await readText("README.md");
     expect(readme).toContain("zero network requests");
     expect(readme).toContain("no account, API key or LLM");
-    expect(readme).toContain("\`bun install\` is the one-time network step");
-    expect(readme).toContain("bun install");
+    expect(readme).toContain("The first `bunx` run downloads the package");
+    expect(readme).toContain("bunx mvp-doctor@0.1.0");
     expect(readme).toContain("bun run bin/mvp-doctor <path>");
     expect(readme).toContain("bunx mvp-doctor");
   });

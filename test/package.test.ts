@@ -163,18 +163,17 @@ describe("criterion 43 - the README documents the product", () => {
     }
   });
 
-  test("criterion 43: the zero-network guarantee and the one-time bun install are stated", async () => {
+  test("criterion 43: the zero-network guarantee and the one-time download are stated", async () => {
     const readme = await readText("README.md");
     expect(readme).toContain("zero network requests");
     expect(readme).toContain("no account, API key or LLM");
-    expect(readme).toContain("`bun install` is the one-time network step");
+    expect(readme).toContain("The first `bunx` run downloads the package");
   });
 
   test("criterion 43: install, local run, flags, exit codes and the fail-on default are stated", async () => {
     const readme = await readText("README.md");
-    expect(readme).toContain("bun install");
+    expect(readme).toContain("bunx mvp-doctor@0.1.0");
     expect(readme).toContain("bun run bin/mvp-doctor <path>");
-    expect(readme).toContain("`bunx mvp-doctor` only works after a future publish");
     for (const flag of ["--out", "--json", "--fail-on", "--config", "--no-color", "--help", "--version"]) {
       expect(readme).toContain(`\`${flag}`);
     }
